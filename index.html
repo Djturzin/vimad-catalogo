@@ -287,6 +287,21 @@ html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}@supports(
 *{scrollbar-width:thin}*::-webkit-scrollbar:horizontal{height:0!important;display:none}
 .chips,.trilho,.gt,.tabs,.rq,.sl,#cats{scrollbar-width:none!important;-ms-overflow-style:none}.chips::-webkit-scrollbar,.trilho::-webkit-scrollbar,.gt::-webkit-scrollbar,.tabs::-webkit-scrollbar,.rq::-webkit-scrollbar,.sl::-webkit-scrollbar,#cats::-webkit-scrollbar{display:none!important}
 @media(max-width:640px){*{scrollbar-width:none}}
+/* largura máxima centralizada */
+:root{--maxw:1200px}
+header,.bar,#grid,.aviso{padding-left:max(var(--s3),calc((100% - var(--maxw))/2))!important;padding-right:max(var(--s3),calc((100% - var(--maxw))/2))!important}
+/* vitrine em fileiras */
+#grid.blocos{display:block}
+.vit{margin:0 0 var(--s5)}.vit:first-child{margin-top:var(--s1)}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s2)}
+.vh h3{font:600 var(--t-lg)/var(--lh-lg) var(--fh);color:var(--ink);display:flex;align-items:baseline;gap:var(--s15);min-width:0}.vh h3 small{font:500 var(--t-sm)/var(--lh-sm) var(--f);color:var(--mut)}
+.va{display:flex;align-items:center;gap:var(--s15);flex:none}
+.vseta{width:40px;height:40px;border-radius:var(--r-full);border:1px solid var(--bd-strong);background:var(--w);color:var(--ink);display:grid;place-items:center;cursor:pointer}.vseta:hover{border-color:var(--g);color:var(--g)}.vseta svg{width:20px;height:20px}
+.vtodos{height:40px;padding:0 var(--s3) 0 var(--s4);border:0;border-radius:var(--r-full);background:var(--g);color:var(--w);font:600 var(--t-sm)/var(--lh-sm) var(--f);display:inline-flex;align-items:center;gap:var(--s1);cursor:pointer;box-shadow:var(--sh-1)}.vtodos:hover{filter:brightness(1.08)}.vtodos svg{width:18px;height:18px}
+.vit .trilho{grid-auto-columns:calc((100% - 5*var(--s25))/6);scroll-snap-type:x mandatory}.vit .trilho>*{scroll-snap-align:start}
+.vfim{border:1px dashed var(--g);border-radius:var(--r-lg);background:var(--bg-weak);color:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);cursor:pointer;font:600 var(--t-base)/var(--lh-base) var(--f)}.vfim svg{width:28px;height:28px}.vfim small{color:var(--mut);font-weight:500;font-size:var(--t-xs)}
+@media(max-width:1100px){.vit .trilho{grid-auto-columns:calc((100% - 3*var(--s25))/4)}}
+@media(max-width:640px){.vit .trilho{grid-auto-columns:44%}.vseta{display:none}.vh h3{font-size:var(--t-md)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 #fab{display:none}
@@ -402,7 +417,10 @@ const ph=p=>`<div class="ph${FOTOS[p.c]?'':' sf'}">${FOTOS[p.c]?`<img draggable=
 // ---------- estado ----------
 const LS=k=>{try{return JSON.parse(localStorage.getItem('vimad.'+k))}catch(e){return null}},SS=(k,v)=>{try{localStorage.setItem('vimad.'+k,JSON.stringify(v))}catch(e){}};
 let cat='Todos',view=LS('view')||'grade',F={m:[],mm:[],kg:[],est:[],estoque:false},hl=null,hlTxt='',cart={},modalI=null,tab='sem';
-const cats=['Todos',...[...new Set(P.map(p=>p.cat))].sort()];
+// ordem de vitrine: o que o marceneiro mais compra primeiro
+const ORDC=['Dobradiças','Corrediças','Puxadores','Fitas de borda','Articuladores e pistões','Portas','Cozinha e organização','Closet e quarto','Fixação','Adesivos e químicos','Perfis de alumínio','Pés, niveladores e rodízios','Suportes e cantoneiras','Abertura por toque','Fechaduras e trincos','Estrutura e estantes','Ferramentas e acessórios','Elétrica'];
+const oc=c=>{const i=ORDC.indexOf(c);return i<0?99:i};
+const cats=['Todos',...[...new Set(P.map(p=>p.cat))].sort((a,b)=>oc(a)-oc(b)||a.localeCompare(b))];
 
 // ---------- catálogo ----------
 function base(){return P.filter(p=>cat=='Todos'||p.cat==cat)}
@@ -423,10 +441,13 @@ function acao(p){return p.e===0?`<button class="enc" data-enc="${p.i}" aria-labe
 function card(p){return `<div class="card ${hl&&hl.has(p.i)?'hl':''}" draggable="true" data-p="${p.i}">${ph(p)}<div class="nm">${hn(p.n)}</div><div class="cod">${esc(p.c)}</div><div class="ft"><span class="pr">${fmt(p.p)}<small class="un">/${p.u||'un.'}</small>${p.cxq?`<small class="pu">${fmt(p.p/p.cxq)}/un.</small>`:''}</span>${acao(p)}</div></div>`}
 let primeira=true;
 const blocos=()=>cat=='Todos'&&!$('#q').value.trim()&&!nAtivos()&&!hl&&!QF.prem&&!QF.cb&&!QF.vid&&ORD=='rec';
-function htmlBlocos(L){const top=P.filter(p=>FOTOS[p.c]&&p.vb>0).sort((a,b)=>b.vb-a.vb).slice(0,8); // vendas faturadas no balcão/plataforma (Omie), não ML
- let h=top.length?`<h3 class="sh">Mais vendidos na Vimad</h3><div class="trilho">${top.map(card).join('')}</div>`:'';
- cats.slice(1).forEach(c=>{const C=L.filter(p=>p.cat==c);if(!C.length)return;const sem=C.filter(p=>!FOTOS[p.c]).length;
-  h+=`<h3 class="sh">${esc(c)} <small>${C.length}</small><button class="lnk" data-c="${esc(c)}">Ver só esta</button></h3>`+C.map(card).join('')+(sem?`<div class="cta">${ic('sparkles')}<span>Não achou o que procura em ${esc(c)}? Descreva no chat que a gente acha.</span><button class="lnk" data-chat>Pedir no chat</button></div>`:'')});return h}
+function htmlBlocos(L){const comF=x=>x.filter(p=>FOTOS[p.c]);
+ const linha=(t,arr,n,ver)=>arr.length?`<section class="vit"><div class="vh"><h3>${t}${n?` <small>${n}</small>`:''}</h3><div class="va"><button class="vseta" data-sc="-1" aria-label="Anteriores">${ic('chevron-left')}</button><button class="vseta" data-sc="1" aria-label="Próximos">${ic('chevron-right')}</button>${ver?`<button class="vtodos" ${ver}>Ver todos${n?` (${n})`:''}${ic('chevron-right')}</button>`:''}</div></div><div class="trilho">${arr.map(card).join('')}${ver?`<button class="vfim" ${ver}>${ic('chevron-right')}<b>Ver todos</b><small>${n?n+' produtos':''}</small></button>`:''}</div></section>`:'';
+ const NOV=L.filter(p=>p.novo).sort((a,b)=>(b.novo||0)-(a.novo||0)).slice(0,12);
+ const TOP=comF(L.filter(p=>p.vb>0)).sort((a,b)=>b.vb-a.vb).slice(0,12);
+ const CBa=L.filter(p=>p.cb),PRa=L.filter(p=>p.prem);
+ let h=linha('Novidades',NOV)+linha('Mais vendidos na Vimad',TOP)+linha('Melhor custo-benefício',comF(CBa).sort(recS).slice(0,12),CBa.length,'data-qf="cb"')+linha('Melhores marcas',comF(PRa).sort(recS).slice(0,12),PRa.length,'data-qf="prem"');
+ cats.slice(1).forEach(c=>{const C=L.filter(p=>p.cat==c).sort(recS);if(!C.length)return;h+=linha(esc(c),C.slice(0,12),C.length,`data-c="${esc(c)}"`)});return h}
 function render(){const L=lista();renderAtivos(L);renderSempre();const g=$('#grid');const B=blocos()&&view!='lista';g.className=(view=='lista'?'lista':'')+(B?' blocos':'');
  $$('#rq [data-q]').forEach(b=>b.classList.toggle('on',!!QF[b.dataset.q]));
  g.innerHTML=(B?htmlBlocos(L):L.map(card).join(''))||`<div class="cta" style="grid-column:1/-1">${ic('sparkles')}<span>Não achamos isso no catálogo. Descreva no chat do seu jeito (medida, uso, marca) que a gente procura, ou tente outro termo.</span><button class="lnk" data-chat>Pedir no chat</button><button class="lnk" data-clr>Limpar busca e filtros</button></div>`;
@@ -483,7 +504,10 @@ document.addEventListener('keydown',e=>{if(e.key=='/'&&!/INPUT|TEXTAREA/.test(do
 $('#cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;hl=null;F={m:[],mm:[],kg:[],est:[],estoque:false};renderCats();render();b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})};
 $('#ativos').onclick=e=>{const r=e.target.closest('[data-rm]');if(r){const[k,v]=r.dataset.rm.split('|');if(k=='estoque')F.estoque=false;else{const a=F[k],x=k=='mm'||k=='kg'?+v:v;a.splice(a.indexOf(x),1)}render()}
  if(e.target.closest('[data-clr]')){F={m:[],mm:[],kg:[],est:[],estoque:false};$('#q').value='';hl=null;render()}if(e.target.closest('[data-hlx]')){hl=null;render()}};
-$('#grid').addEventListener('click',e=>{if(e.target.closest('[data-clr]')){F={m:[],mm:[],kg:[],est:[],estoque:false};$('#q').value='';hl=null;render()}});
+$('#grid').addEventListener('click',e=>{const se=e.target.closest('[data-sc]');if(se){const t=se.closest('.vit').querySelector('.trilho');t.scrollBy({left:+se.dataset.sc*t.clientWidth*.9,behavior:'smooth'});return}
+ const vc=e.target.closest('.vit [data-c]');if(vc){cat=vc.dataset.c;renderCats();render();$('#grid').scrollTop=0;document.querySelector(`#cats [data-c="${CSS.escape(cat)}"]`)?.scrollIntoView({inline:'center',block:'nearest'});return}
+ const vq=e.target.closest('[data-qf]');if(vq){QF[vq.dataset.qf]=1;document.querySelectorAll('#rq [data-q]').forEach(b=>b.classList.toggle('on',!!QF[b.dataset.q]));render();$('#grid').scrollTop=0;return}
+ if(e.target.closest('[data-clr]')){F={m:[],mm:[],kg:[],est:[],estoque:false};$('#q').value='';hl=null;render()}});
 
 // ---------- detalhes, semelhantes, gestos ----------
 function sems(p,outras){return P.filter(q=>q!==p&&q.sub==p.sub&&(outras?q.mk!=p.mk:q.mk==p.mk)).sort((a,b)=>Math.abs((a.mm||0)-(p.mm||0))-Math.abs((b.mm||0)-(p.mm||0))||b.v-a.v).slice(0,8)}
