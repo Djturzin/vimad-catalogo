@@ -350,6 +350,40 @@ body.fpon #scrim{z-index:69}body.fpon #fab,body.fpon #dock,body.fpon aside#lado{
 body.fpon:has(#fp.pop) #scrim{background:transparent;backdrop-filter:none}
 body.fpon:has(#fp.pop) #scrim{pointer-events:none}
 body.fpon:has(#fp.pop) #fab,body.fpon:has(#fp.pop) #dock,body.fpon:has(#fp.pop) aside#lado{visibility:visible}
+#logo{cursor:pointer}
+/* rodada 19/12: header enxuto, carrinho separado, avisos, toque */
+header{gap:var(--s2)}
+.mn{position:relative}.mnm{position:absolute;right:0;top:calc(100% + var(--s1));z-index:60;background:var(--w);border:1px solid var(--bd);border-radius:var(--r-md);box-shadow:var(--sh-2);padding:var(--s1);min-width:220px;display:flex;flex-direction:column}
+.mnm[hidden]{display:none}.mnm button{display:flex;align-items:center;gap:var(--s2);height:44px;padding:0 var(--s25);border:0;background:none;border-radius:var(--r-sm);font:500 var(--t-sm)/var(--lh-sm) var(--f);color:var(--ink);text-align:left}.mnm button:hover{background:var(--bg-weak)}
+.mbl{font:700 var(--t-xs)/var(--lh-xs) var(--f);letter-spacing:.02em;margin-bottom:var(--s05)}
+#grid.lista .card .mbl{grid-area:nm;align-self:start}
+#grid.lista .card{grid-template-areas:"ph nm pr bt" "ph cod pr bt"}
+#modo{display:none!important}
+.pac .note{display:none!important}
+.pac{grid-template-columns:1fr!important}.pac #fechar[hidden]{display:none}
+.selo,.sv{z-index:1}
+body.chat #fab{display:none}
+body.soped #dock{display:none}
+body.soped #chat{display:none!important}
+body.soped .pac{display:grid!important}
+body.soped #lado{z-index:45}
+body.soped #ped{max-height:none!important;flex:1;border-top:0!important}
+body.soped #ped #lis{flex:1;overflow:auto}
+#toasts{bottom:calc(var(--x-dock) + var(--s2))!important;gap:var(--s2)}
+.toast{animation-duration:var(--d1)}
+@media(max-width:640px){
+ header{height:auto;padding-top:var(--s2);padding-bottom:var(--s2)}
+ .logo small{display:none}.logo{font-size:var(--t-lg)}
+ header{flex-wrap:nowrap!important;display:flex!important;align-items:center}
+ .busca{flex:1!important;min-width:0;order:0!important;width:auto!important;margin:0!important;max-width:none!important;display:flex!important}
+ #cat .bar{transition:max-height var(--d2) var(--ease),opacity var(--d2) var(--ease);max-height:240px;overflow:hidden}
+ body.esc #cat .bar{max-height:0;opacity:0;padding-top:0;padding-bottom:0}
+ .stp{height:44px!important}.stp button{width:44px!important;height:42px!important}.stp input{height:42px!important}
+ .add,.enc,.ib{min-width:44px;min-height:44px}
+ .card .ft .add{height:44px!important}
+ #lado{left:0!important;right:0!important;top:0!important;bottom:0!important;width:100%!important;height:100dvh!important;border-radius:0!important;z-index:45!important}
+}
+@media(max-width:640px){html body.chat aside#lado{top:0!important;bottom:0!important;left:0!important;right:0!important;width:100vw!important;height:100dvh!important;border-radius:0!important;border:0!important;z-index:45!important}html body.chat .sv,html body.chat .selo{visibility:hidden}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 #fab{display:none}
@@ -381,11 +415,11 @@ body.fpon:has(#fp.pop) #fab,body.fpon:has(#fp.pop) #dock,body.fpon:has(#fp.pop) 
 
 input,textarea,select{background:var(--w);color:var(--ink)}.stp input{background:transparent}
 </style></head><body>
-<div class="aviso">Protótipo de teste. Preços de balcão do Omie em 18/12/2026, sujeitos a confirmação. Nada aqui é pedido de verdade.</div>
+
 <header>
- <h1 class="logo">VIMAD<small>Ferragens para marcenaria</small></h1>
+ <h1 class="logo" id="logo" role="button" tabindex="0" title="Voltar ao início">VIMAD<small>Ferragens para marcenaria</small></h1>
  <label class="busca"><span data-i="search"></span><input id="q" type="search" placeholder="Buscar: corrediça 450mm" autocomplete="off"><kbd class="kb">/</kbd><button type="button" class="qx" id="qx" aria-label="Apagar busca" title="Apagar"><span data-i="x"></span></button></label>
- <button class="ib" id="bchat" title="Pedir pelo chat" aria-label="Pedir pelo chat"><span data-i="sparkles"></span></button><button class="ib" id="badm" title="Área do administrador" aria-label="Área do administrador"><span data-i="lock"></span></button><button class="ib" id="ajuda" title="Como usar" aria-label="Como usar"><span data-i="circle-help"></span></button>
+ <span id="bchat" hidden></span><div class="mn" id="mn"><button class="ib" id="bmenu" aria-haspopup="menu" aria-expanded="false" aria-label="Menu" title="Menu"><span data-i="plus"></span></button><div class="mnm" role="menu" hidden><button role="menuitem" id="ajuda"><span data-i="circle-help"></span>Como usar</button><button role="menuitem" id="badm"><span data-i="lock"></span>Área do administrador</button></div></div>
 </header>
 <main>
  <section id="cat">
@@ -487,8 +521,9 @@ function renderAtivos(L){const ch=[];
  const b=$('#bf');b.classList.toggle('on',ch.length>0);b.querySelector('.badge')?.remove();if(ch.length)b.insertAdjacentHTML('beforeend',`<span class="badge">${ch.length}</span>`)}
 function stepper(i,cls=''){return `<div class="stp ${cls}" data-s="${i}"><button data-d="-1" aria-label="Menos">${ic(cart[i]==1?'trash-2':'minus')}</button><span class="qv"><input class="num" inputmode="numeric" value="${cart[i]||0}" aria-label="Quantidade"><small>${um[i]=='cx'?'cx':'un'}</small></span><button data-d="1" aria-label="Mais">${ic('plus')}</button></div>`}
 function acao(p){return p.e===0?`<button class="enc" data-enc="${p.i}" aria-label="Encomendar">${ic('message-circle')}<span>Encomendar</span></button>`:cart[p.i]||view=='lista'?stepper(p.i):`<button class="add" data-add="${p.i}" aria-label="Adicionar">${ic('plus')}<span>Adicionar</span></button>`}
-const mbN=p=>{if(!p.mb)return hn(p.n);const re=new RegExp('\\s*\\b'+p.mb.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi');return hn(p.n.replace(re,'').replace(/\s+(Fgvtn|Hafele)\b/gi,'').trim())+` <b class="mb" style="color:${MCOR[p.mb]||'var(--ink)'}">${esc(p.mb)}</b>`};
-function card(p){return `<div class="card ${hl&&hl.has(p.i)?'hl':''}" draggable="true" data-p="${p.i}">${ph(p)}<div class="nm">${mbN(p)}</div><div class="cod">${esc(p.c)}</div><div class="ft"><span class="pr">${fmt(p.p)}<small class="un">/${p.u||'un.'}</small>${p.cxq?`<small class="pu">${fmt(p.p/p.cxq)}/un.</small>`:''}</span>${acao(p)}</div></div>`}
+const mbT=p=>p.mb?`<div class="mbl" style="color:${MCOR[p.mb]||'var(--ink)'}">${esc(p.mb)}</div>`:'';
+const mbN=p=>{if(!p.mb)return hn(p.n);const re=new RegExp('\\s*\\b'+p.mb.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi');return hn(p.n.replace(re,'').replace(/\s+(Fgvtn|Hafele)\b/gi,'').trim())};
+function card(p){return `<div class="card ${hl&&hl.has(p.i)?'hl':''}" draggable="true" data-p="${p.i}">${ph(p)}${mbT(p)}<div class="nm">${mbN(p)}</div><div class="cod">${esc(p.c)}</div><div class="ft"><span class="pr">${fmt(p.p)}<small class="un">/${p.u||'un.'}</small>${p.cxq?`<small class="pu">${fmt(p.p/p.cxq)}/un.</small>`:''}</span>${acao(p)}</div></div>`}
 let primeira=true;
 const blocos=()=>cat=='Todos'&&!$('#q').value.trim()&&!nAtivos()&&!hl&&!QF.prem&&!QF.cb&&!QF.vid&&ORD=='rec';
 function htmlBlocos(L){const comF=x=>x.filter(p=>FOTOS[p.c]);
@@ -626,7 +661,7 @@ function toast(t,o={}){const d=document.createElement('div');d.className='toast'
  if(o.acao){const b=document.createElement('button');b.textContent=o.acao;b.onclick=()=>{o.fn&&o.fn();sai()};d.append(b)}
  if(o.tip){d.classList.add('dica');const b=document.createElement('button');b.textContent='Não mostrar mais';b.className='nm2';b.onclick=()=>{SS('semdicas',true);sai()};d.append(b)}
  {const x=document.createElement('button');x.className='tx';x.setAttribute('aria-label','Fechar');x.innerHTML=ic('x');x.onclick=()=>sai();d.append(x)}
- const box=$('#toasts'),mod=$('#md').classList.contains('on'),cht=document.body.classList.contains('chat');if(cht&&!o.tip&&!o.fixo&&!mod)return;box.dataset.z=mod?'modal':cht?'chat':'base';while(box.children.length>1)box.firstChild.remove();box.append(d);let to=setTimeout(sai,o.ms||(o.tip?4500:3000));
+ const box=$('#toasts'),mod=$('#md').classList.contains('on'),cht=document.body.classList.contains('chat');if(cht&&!o.tip&&!o.fixo&&!mod)return;box.dataset.z=mod?'modal':cht?'chat':'base';while(box.children.length>1)box.firstChild.remove();box.append(d);let to=setTimeout(sai,o.ms||(o.tip?4000:1400));
  function sai(){clearTimeout(to);d.classList.add('out');setTimeout(()=>d.remove(),250)}}
 const DICAS={inicio:'Busque pelo nome ou fale no chat: “10 dobradiças reta”. O atendimento monta o pedido para você.',filtros:'Use o botão de filtros (ao lado das categorias) para escolher marca, tamanho e carga.',
  duplo:innerWidth<1024?'Segure o dedo num produto para ver semelhantes e outras marcas.':'Clique duas vezes num produto para ver semelhantes e outras marcas no catálogo.',qtd:'Ajuste a quantidade direto no card com − e +.'};
@@ -637,8 +672,8 @@ setTimeout(()=>dica('inicio'),1200);setTimeout(()=>dica('filtros'),9000);
 
 // ---------- lado (chat e pedido) no celular ----------
 document.body.append($('#lado'));
-function abrirLado(ped){document.body.classList.add('chat');if(ped)$('#ped').classList.remove('fech');requestAnimationFrame(()=>$('#chat').scrollTop=1e9)}
-function fecharLado(){document.body.classList.remove('chat')}
+function abrirLado(ped){document.body.classList.add('chat');document.body.classList.toggle('soped',!!ped);if(ped)$('#ped').classList.remove('fech');requestAnimationFrame(()=>$('#chat').scrollTop=1e9)}
+function fecharLado(){document.body.classList.remove('chat','soped')}
 $('#fab').onclick=()=>{document.body.classList.contains('chat')&&!$('#ped').classList.contains('fech')?fecharLado():abrirLado(true)};$('#minLado').onclick=fecharLado;
 if(innerWidth<420)$('#in').placeholder='Descreva seu pedido';
 $('#in').addEventListener('focus',()=>{if($('#chat').children.length>1)abrirLado()});
@@ -793,5 +828,14 @@ renderConta();
 if(meus().length)bot(`Bem-vindo de volta! Seus itens de sempre estão no topo do catálogo.`,{chips:['Ver meu último pedido','Corrediça oculta 450']});
 else bot('Olá! Sou o atendimento da Vimad. Peça do seu jeito, por texto ou áudio, que eu mostro no catálogo e monto o pedido.',{chips:['Corrediça oculta 450','10 dobradiças reta']});
 
+/* menu do header */
+(()=>{const b=$('#bmenu'),m=$('#mn .mnm');b.onclick=e=>{e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))};m.onclick=()=>{m.hidden=true;b.setAttribute('aria-expanded','false')};document.addEventListener('click',e=>{if(!e.target.closest('#mn')){m.hidden=true;b.setAttribute('aria-expanded','false')}})})();
+/* selo de vídeo abre o produto, nunca adiciona */
+$('#grid').addEventListener('click',e=>{const v=e.target.closest('.sv');if(v){e.stopPropagation();e.preventDefault();const c=v.closest('.card');c&&modal(c.dataset.p)}},true);
+/* celular: barra de categorias some ao descer e volta ao subir */
+(()=>{let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY;if(innerWidth<=640){if(y>y0+6&&y>120)document.body.classList.add('esc');else if(y<y0-6)document.body.classList.remove('esc')}y0=y},{passive:true})})();
+
+function inicio(){cat='Todos';hl=null;hlTxt='';ORD='rec';fMais=false;Object.keys(QF).forEach(k=>QF[k]=0);F={m:[],mm:[],kg:[],est:[],estoque:false,mmr:null,kgr:null,sub:null};$('#q').value='';fecharCamadas();renderCats();render();scrollTo({top:0,behavior:'smooth'})}
+$('#logo').onclick=inicio;$('#logo').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();inicio()}};
 document.addEventListener('pointerdown',e=>{const fp=$('#fp');if(fp.classList.contains('on')&&fp.classList.contains('pop')&&!e.target.closest('#fp,#bf'))fecharCamadas()},true);
 </script></body></html>
