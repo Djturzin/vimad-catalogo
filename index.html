@@ -245,6 +245,11 @@ header{gap:var(--s25)}.busca{display:flex;align-items:center}
 header .ib{width:40px;height:40px;border-radius:var(--r-md);border:1px solid var(--on-g-bd);background:var(--on-g-1)}
 header .ib svg{width:20px;height:20px}
 @media(max-width:640px){.kb{display:none}}
+/* ===== avisos: centralizados logo acima da barra do chat, mesma largura dela ===== */
+#toasts,#toasts[data-z=base]{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;top:auto!important;width:min(720px,calc(100vw - 24px))!important;max-width:none!important;align-items:stretch!important}
+.toast{background:var(--w);color:var(--ink);border:1px solid var(--bd);box-shadow:var(--sh-2);border-radius:var(--r-lg)}
+.toast button{color:var(--g)}.toast .tip{color:var(--g)}.toast .nm2{color:var(--mut);font-weight:500}
+.toast .tx{width:28px;height:28px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;color:var(--mut);flex:none}.toast .tx:hover{background:var(--bg-weak);color:var(--ink)}.toast .tx svg{width:16px;height:16px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 #fab{display:none}
@@ -459,8 +464,9 @@ $('#lado').addEventListener('drop',e=>{e.preventDefault();$('#ped').classList.re
 // ---------- toasts e dicas ----------
 function toast(t,o={}){const d=document.createElement('div');d.className='toast';d.innerHTML=`<span class="t">${o.tip?'<span class="tip">Dica</span>':''}${esc(t)}</span>`;
  if(o.acao){const b=document.createElement('button');b.textContent=o.acao;b.onclick=()=>{o.fn&&o.fn();sai()};d.append(b)}
- if(o.tip){const b=document.createElement('button');b.textContent='Não mostrar';b.style.color='var(--disabled)';b.onclick=()=>{SS('semdicas',true);sai()};d.append(b)}
- const box=$('#toasts'),mod=$('#md').classList.contains('on'),cht=document.body.classList.contains('chat');if(cht&&!o.tip&&!o.fixo&&!mod)return;box.dataset.z=mod?'modal':cht?'chat':'base';while(box.children.length>1)box.firstChild.remove();box.append(d);let to=setTimeout(sai,o.ms||(o.tip?6000:3500));
+ if(o.tip){d.classList.add('dica');const b=document.createElement('button');b.textContent='Não mostrar mais';b.className='nm2';b.onclick=()=>{SS('semdicas',true);sai()};d.append(b)}
+ {const x=document.createElement('button');x.className='tx';x.setAttribute('aria-label','Fechar');x.innerHTML=ic('x');x.onclick=()=>sai();d.append(x)}
+ const box=$('#toasts'),mod=$('#md').classList.contains('on'),cht=document.body.classList.contains('chat');if(cht&&!o.tip&&!o.fixo&&!mod)return;box.dataset.z=mod?'modal':cht?'chat':'base';while(box.children.length>1)box.firstChild.remove();box.append(d);let to=setTimeout(sai,o.ms||(o.tip?4500:3000));
  function sai(){clearTimeout(to);d.classList.add('out');setTimeout(()=>d.remove(),250)}}
 const DICAS={inicio:'Busque pelo nome ou fale no chat: “10 dobradiças reta”. O atendimento monta o pedido para você.',filtros:'Use o botão de filtros (ao lado das categorias) para escolher marca, tamanho e carga.',
  duplo:innerWidth<1024?'Segure o dedo num produto para ver semelhantes e outras marcas.':'Clique duas vezes num produto para ver semelhantes e outras marcas no catálogo.',arraste:'Você também pode arrastar o card até o pedido.',qtd:'Ajuste a quantidade direto no card com − e +.'};
